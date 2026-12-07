@@ -28,7 +28,7 @@
 								li 予備自衛官補（※2019年退任）
 					.block.is-sns
 						.area.is-btn
-							a(href="https://twitter.com/hayatoichiki" target="_blank").btn.is-twitter
+							a(href="https://x.com/hayatoichiki" target="_blank").btn.is-twitter
 								span Twitter
 						.area.is-btn
 							a(href="https://www.youtube.com/@oneosaka" target="_blank").btn.is-youtube

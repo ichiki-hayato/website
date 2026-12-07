@@ -9,10 +9,10 @@
 					.block.is-backnumber
 						dl
 							.area.is-backnumber(v-for="(list, index) of backnumber")
-								a(:href="list.pdf" target="_blank")
+								a(:href="list.pdf || null" target="_blank")
 									dt.date {{list.date}}
 									dd.text
-										p.image
+										p.image(v-if="list.thumbnail && list.thumbnail.url")
 											img(:src="list.thumbnail.url", :alt="list.title")
 										p.title {{list.title}}
 
