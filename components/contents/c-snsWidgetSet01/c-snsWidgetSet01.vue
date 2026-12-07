@@ -9,8 +9,9 @@
 			.group.is-twitter
 				.block.is-twitter
 					.
-						<a class="twitter-timeline" data-width="100%" data-height="359" href="https://twitter.com/hayatoichiki?ref_src=twsrc%5Etfw">Tweets by hayatoichiki</a>
-						<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+						<a class="twitter-timeline" data-width="100%" data-height="359" href="https://x.com/hayatoichiki?ref_src=twsrc%5Etfw">Posts by hayatoichiki</a>
+					.fallback(v-if="showTwitterFallback")
+						a(href="https://x.com/hayatoichiki" target="_blank" rel="noopener noreferrer") Xで市来ハヤトの投稿を見る
 
 </template>
 <script>
@@ -19,11 +20,63 @@
 		data() {
 			return {
 				// data: [],
+				showTwitterFallback: false,
 			};
 		},
 		props: {},
 		created() {},
-		mounted() {},
+		mounted() {
+			this.loadTwitterWidget();
+		},
+		beforeDestroy() {
+			clearTimeout(this.twitterFallbackTimer);
+		},
+		methods: {
+			loadTwitterWidget() {
+				const SRC = 'https://platform.twitter.com/widgets.js';
+				const render = () => {
+					if (this._isDestroyed) return;
+					if (window.twttr && window.twttr.widgets && typeof window.twttr.widgets.load === 'function') {
+						// 遅れて描画された場合はフォールバックを消す
+						if (window.twttr.events && typeof window.twttr.events.bind === 'function') {
+							window.twttr.events.bind('rendered', (e) => {
+								if (!this._isDestroyed && e && e.target && this.$el.contains(e.target)) {
+									clearTimeout(this.twitterFallbackTimer);
+									this.showTwitterFallback = false;
+								}
+							});
+						}
+						window.twttr.widgets.load(this.$el);
+					} else {
+						this.showTwitterFallback = true;
+					}
+				};
+				const fail = () => {
+					if (!this._isDestroyed) this.showTwitterFallback = true;
+				};
+
+				// 一定時間経ってもiframeが生成されなければフォールバックを表示
+				this.twitterFallbackTimer = setTimeout(() => {
+					if (!this.$el.querySelector('.block.is-twitter iframe')) fail();
+				}, 8000);
+
+				if (window.twttr && window.twttr.widgets) {
+					render();
+					return;
+				}
+
+				let script = document.querySelector('script[src="' + SRC + '"]');
+				if (!script) {
+					script = document.createElement('script');
+					script.src = SRC;
+					script.async = true;
+					script.charset = 'utf-8';
+					document.head.appendChild(script);
+				}
+				script.addEventListener('load', render);
+				script.addEventListener('error', fail);
+			},
+		},
 		computed:{},
 	}
 </script>
@@ -96,4 +149,21 @@
 							height 100%
 							iframe
 								height 100% !important
+						.fallback
+							position absolute
+							top 0
+							left 0
+							display flex
+							justify-content center
+							align-items center
+							width 100%
+							height 100%
+							padding 20px
+							box-sizing border-box
+							background #fff
+							text-align center
+							a
+								color rgb(29, 155, 240)
+								font-weight bold
+								text-decoration underline
 </style>
