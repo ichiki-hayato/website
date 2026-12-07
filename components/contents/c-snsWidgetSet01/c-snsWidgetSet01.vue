@@ -34,47 +34,53 @@
 		methods: {
 			loadTwitterWidget() {
 				const SRC = 'https://platform.twitter.com/widgets.js';
-				const render = () => {
-					if (this._isDestroyed) return;
-					if (window.twttr && window.twttr.widgets && typeof window.twttr.widgets.load === 'function') {
-						// 遅れて描画された場合はフォールバックを消す
-						if (window.twttr.events && typeof window.twttr.events.bind === 'function') {
-							window.twttr.events.bind('rendered', (e) => {
-								if (!this._isDestroyed && e && e.target && this.$el.contains(e.target)) {
-									clearTimeout(this.twitterFallbackTimer);
-									this.showTwitterFallback = false;
-								}
-							});
-						}
-						window.twttr.widgets.load(this.$el);
-					} else {
-						this.showTwitterFallback = true;
-					}
-				};
 				const fail = () => {
 					if (!this._isDestroyed) this.showTwitterFallback = true;
 				};
+				const hasTwitterIframe = () =>
+					!!this.$el.querySelector('.block.is-twitter iframe, iframe.twitter-timeline, iframe[id^="twitter-widget"]');
 
-				// 一定時間経ってもiframeが生成されなければフォールバックを表示
+				// 一定時間経ってもTwitter用iframeが生成されなければフォールバックを表示
 				this.twitterFallbackTimer = setTimeout(() => {
-					if (!this.$el.querySelector('.block.is-twitter iframe')) fail();
+					if (!hasTwitterIframe()) fail();
 				}, 8000);
 
-				if (window.twttr && window.twttr.widgets) {
-					render();
-					return;
-				}
+				// 公式の twttr.ready パターン
+				window.twttr = (function (d, s, id) {
+					const t = window.twttr || {};
+					let js = d.getElementById(id) || d.querySelector('script[src="' + SRC + '"]');
+					if (!js) {
+						js = d.createElement(s);
+						js.id = id;
+						js.src = SRC;
+						js.async = true;
+						js.charset = 'utf-8';
+						js.addEventListener('error', fail);
+						d.head.appendChild(js);
+					}
+					if (!t.ready) {
+						t._e = t._e || [];
+						t.ready = function (f) { t._e.push(f); };
+					}
+					return t;
+				})(document, 'script', 'twitter-wjs');
 
-				let script = document.querySelector('script[src="' + SRC + '"]');
-				if (!script) {
-					script = document.createElement('script');
-					script.src = SRC;
-					script.async = true;
-					script.charset = 'utf-8';
-					document.head.appendChild(script);
-				}
-				script.addEventListener('load', render);
-				script.addEventListener('error', fail);
+				window.twttr.ready((twttr) => {
+					if (this._isDestroyed) return;
+					if (!twttr || !twttr.widgets || typeof twttr.widgets.load !== 'function') {
+						fail();
+						return;
+					}
+					if (twttr.events && typeof twttr.events.bind === 'function') {
+						twttr.events.bind('rendered', (e) => {
+							if (!this._isDestroyed && e && e.target && this.$el.contains(e.target)) {
+								clearTimeout(this.twitterFallbackTimer);
+								this.showTwitterFallback = false;
+							}
+						});
+					}
+					twttr.widgets.load(this.$el);
+				});
 			},
 		},
 		computed:{},
