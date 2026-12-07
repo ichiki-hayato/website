@@ -11,29 +11,40 @@ export default {
 	name: 'c-snsWidgetSet01',
 };
 </script>
-<style lang="stylus" scoped>
-@import "~assets/css/foundation/_s-variables"
-@import "~assets/css/foundation/_s-mixins"
+<style lang="stylus">
+@import "~/assets/stylus/_s_config"
+@import "~/assets/stylus/_s_mixin"
+
 .c-snsWidgetSet01
-	margin-bottom 120px
-	+MQ_MAX(SP_RES_W)
-		margin-bottom 0
+	container-type inline-size
+	padding clamp(80px, 8%, 160px) clamp(20px, 3%, 40px) clamp(50px, 6%, 80px)
 	.componentWrapper
+		display flex
+		justify-content center
+		max-width 1360px
+		margin 0 auto
+
+		+MQ_MAX(RES_WID_SMALL01)
+			flex-direction column
+			justify-content center
+			align-items center
+
 		.group
 			width 48%
-			margin-right auto
-			margin-left auto
-			+MQ_MAX(SP_RES_W)
+			+MQ_MAX(RES_WID_SMALL01)
 				width 100%
-				margin-bottom 40px
-			.block
-				position relative
-				width 100%
-				padding-top 56.25%
-				iframe
-					position absolute
-					top 0
-					left 0
+
+			&.is-youtube
+				.block.is-youtube
+					position relative
 					width 100%
-					height 100%
+					padding-top 56.25%
+					border-radius 10px
+					overflow hidden
+					iframe
+						position absolute
+						top 0
+						right 0
+						width 100%
+						height 100%
 </style>
